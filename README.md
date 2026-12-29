@@ -3,41 +3,83 @@
 
 ## Project Overview
 
-Personal Expense Tracker is a simple web application developed to help students manage their daily expenses and monthly spending budgets.
+Personal Expense Tracker is a web application designed to help
+college students manage their daily expenses and monthly budgets.
 
-The application allows users to record, edit, delete, search and categorize expenses while monitoring their overall spending and remaining monthly budget.
+The application allows users to record, update, delete, search
+and categorize expenses while monitoring their spending habits
+and remaining budget.
 
-The main objective is to provide an easy-to-use solution with accurate financial calculations, persistent data storage and appropriate input validation.
+Users can create individual accounts and securely manage their
+own expenses and budgets.
+
+## Live Application
+
+https://vishnuvardhanreddy.pythonanywhere.com
+
+The application is hosted on PythonAnywhere. New users can
+register an account and log in to access their personal dashboard.
 
 ## Features
+
+### Expense Management
 
 - Add, view, edit and delete expenses.
 - Delete confirmation to prevent accidental removal.
 - Display expenses in reverse chronological order.
 - Six predefined expense categories.
+- Search expenses by title.
+- Filter expenses by category and date range.
+- Optional expense descriptions.
+
+### Expense Summary
+
 - Total spending and expense count.
 - Category-wise spending summary.
 - Highest spending category.
-- Search expenses by title.
-- Filter expenses by category and date range.
+- Automatic summary updates after expense modifications.
+
+### Monthly Budget Management
+
 - Set and update monthly budgets.
-- Display remaining budget and overspending warnings.
+- Display monthly spending and remaining balance.
+- Overspending warnings.
+- Independent budget tracking for each month.
+
+### Authentication and Security
+
+- User registration, login and logout.
+- Password hashing using Werkzeug.
+- Flask session-based authentication.
+- Username and password validation.
+- Protected application routes.
+- Individual expenses and budgets for each user.
+- CSRF protection for POST requests.
+- Prevention of unauthorized cross-account access.
+- HTTPS and secure session cookies in the hosted application.
+
+### Additional Features
+
 - Frontend and backend input validation.
-- Accurate decimal calculations.
-- Persistent data storage.
+- Accurate monetary calculations using integer paise.
+- Persistent SQLite database storage.
 - Responsive interface for desktop and mobile screens.
+- Empty-state messages.
 
 ## Technologies Used
 
 | Technology | Purpose | Reason for Selection |
 |---|---|---|
-| Python | Business logic | Simple, readable and easy to maintain |
-| Flask | Backend development | Lightweight and suitable for small web applications |
-| SQLite | Database | Persistent storage without a separate database server |
-| HTML | Page structure | Simple and accessible user interface |
-| CSS | Styling | Responsive design without external frameworks |
-| JavaScript | Frontend validation | Lightweight client-side interactions |
-| Jinja2 | Template rendering | Displays dynamic backend data in HTML |
+| Python | Business logic | Readable and maintainable |
+| Flask | Backend development | Lightweight web framework |
+| SQLite | Database | Persistent storage without a separate server |
+| HTML | Page structure | Simple and accessible interface |
+| CSS | Styling | Responsive design |
+| JavaScript | Frontend interactions | Lightweight client-side validation |
+| Jinja2 | Template rendering | Dynamic HTML generation |
+| Werkzeug | Password security | Password hashing and verification |
+| Git and GitHub | Version control | Source code management |
+| PythonAnywhere | Deployment | Online application hosting |
 
 ## Project Structure
 
@@ -45,9 +87,12 @@ The main objective is to provide an easy-to-use solution with accurate financial
 Personal-Expense-Tracker/
 ├── app.py
 ├── database.py
+├── auth_service.py
 ├── expense_service.py
 ├── templates/
-│   └── index.html
+│   ├── index.html
+│   ├── login.html
+│   └── register.html
 ├── static/
 │   ├── style.css
 │   └── script.js
@@ -60,44 +105,73 @@ Personal-Expense-Tracker/
 
 ## Application Architecture
 
-The application follows a simple separation of responsibilities.
+The application separates request handling, authentication,
+business logic, database operations and presentation.
 
-- app.py handles Flask routes, requests and responses.
-- expense_service.py handles validation, expense operations and budget calculations.
-- database.py manages SQLite connections and database initialization.
-- The templates and static directories handle presentation and user interaction.
+- app.py manages Flask routes, sessions, CSRF validation,
+  requests and responses.
+- auth_service.py manages account registration, authentication
+  and password verification.
+- expense_service.py manages expense validation, CRUD operations,
+  spending summaries and monthly budget calculations.
+- database.py manages database connections and table initialization.
+- templates/ contains the application interface.
+- static/ contains styling and client-side interactions.
 
 ## Database Design
 
-The application uses two database tables.
+The application uses SQLite with three database tables.
+
+### Users
+
+| Column | Data Type | Constraint |
+|---|---|---|
+| id | INTEGER | Primary Key |
+| username | TEXT | Unique, Not Null |
+| password_hash | TEXT | Not Null |
 
 ### Expenses
 
-| Column | Data Type |
-|---|---|
-| id | INTEGER |
-| title | TEXT |
-| amount_paise | INTEGER |
-| category | TEXT |
-| expense_date | TEXT |
-| description | TEXT |
+| Column | Data Type | Constraint |
+|---|---|---|
+| id | INTEGER | Primary Key |
+| user_id | INTEGER | Foreign Key |
+| title | TEXT | Not Null |
+| amount_paise | INTEGER | Greater than zero |
+| category | TEXT | Predefined category |
+| expense_date | TEXT | Not Null |
+| description | TEXT | Optional |
 
 ### Monthly Budgets
 
-| Column | Data Type |
-|---|---|
-| month | TEXT |
-| budget_paise | INTEGER |
+| Column | Data Type | Constraint |
+|---|---|---|
+| user_id | INTEGER | Foreign Key |
+| month | TEXT | Not Null |
+| budget_paise | INTEGER | Non-negative |
 
-Monetary values are stored as integer paise instead of floating-point numbers to avoid precision errors during financial calculations.
+The monthly_budgets table uses a composite primary key
+consisting of user_id and month.
 
-The database is automatically initialized when the application starts.
+Each expense and monthly budget belongs to an individual
+user through the user_id foreign key.
+
+Monetary values are stored as integer paise to prevent
+floating-point precision errors.
+
+The expenses_auth.db database is automatically initialized
+when the application starts.
+
+Database files and secret keys are excluded from version control.
 
 ## Setup Instructions
 
 ### 1. Clone the repository
 
-Clone this repository using GitHub and navigate to the project directory.
+```bash
+git clone https://github.com/vishnuvardhanreddy-9/Personal-Expense-Tracker.git
+cd Personal-Expense-Tracker
+```
 
 ### 2. Create a virtual environment
 
@@ -133,95 +207,171 @@ python app.py
 
 ### 6. Open the application
 
-Open the following address in a web browser:
+Visit the following address in your browser:
 
 http://127.0.0.1:5000
 
-No separate database installation or configuration is required.
+Register a new account and log in to access the dashboard.
+
+No separate database installation is required.
+
+## Application Usage
+
+1. Register a new account.
+2. Log in using your username and password.
+3. Select a month and configure your monthly budget.
+4. Add expenses with the required details.
+5. Review your spending summary and remaining budget.
+6. Search, filter, edit or delete expenses as required.
+7. Log out after completing your activities.
 
 ## Assumptions
 
-- The application is intended for a single user.
+- The application is primarily designed for college students.
+- Each registered user manages their expenses independently.
 - All monetary transactions are recorded in Indian Rupees.
 - Expenses must have a positive amount.
 - Monetary inputs support up to two decimal places.
-- Monthly budgets are maintained separately for each month.
+- Monthly budgets are maintained separately for each user and month.
 - A monthly budget can be zero.
 - Expense descriptions are optional.
-- The overall expense summary includes all recorded expenses.
-- Search and filtering affect the expense history without changing the overall summary.
-- Expenses can still be recorded after exceeding the monthly budget.
-- The maximum allowed expense or budget amount is Rs. 1 crore.
-- Authentication and multiple-user support are outside the current scope.
+- The overall summary includes all expenses of the logged-in user.
+- Search and filtering affect expense history without changing
+  the overall spending summary.
+- Users can continue recording expenses after exceeding their budget.
+- The maximum permitted expense or budget amount is Rs. 1 crore.
+- Newly registered users begin with an empty expense history.
 
 ## Independent Thinking Challenge
 
 ### 1. What assumptions did you make while developing the application?
 
-I assumed that the application would primarily be used by a single college student to manage personal expenses in Indian Rupees.
+I assumed that the application would primarily be used by
+college students to manage their personal expenses in
+Indian Rupees.
 
-Based on this assumption, I avoided introducing authentication, complex database relationships and unnecessary frameworks.
+I selected a lightweight technology stack to keep the
+application simple, accessible and maintainable.
 
-I also assumed that users should be able to record expenses even after exceeding their monthly budget because the purpose of the application is to track spending rather than restrict it.
+Authentication was introduced as an additional feature to
+allow multiple users to independently manage their expenses
+without accessing each other's records.
+
+I also assumed that users should be able to continue recording
+expenses after exceeding their monthly budget because the
+application is intended to monitor spending rather than restrict it.
 
 ### 2. How would you handle a user entering the same expense twice?
 
-Currently, each expense is treated as an independent transaction because two genuine expenses may have the same title, amount, category and date.
+Each expense is currently treated as a separate transaction
+because genuine expenses may share the same title, amount,
+category and date.
 
-Automatically rejecting duplicate entries could prevent users from recording legitimate transactions.
+Automatically blocking matching transactions could prevent
+users from recording legitimate expenses.
 
-As an improvement, I would check for similar existing expenses before saving a new record and display a warning asking the user to confirm whether the expense should be added.
+As an improvement, I would check for similar transactions
+belonging to the same user before saving an expense and
+display a confirmation warning when a potential duplicate
+is identified.
 
-This would help prevent accidental duplication without restricting valid transactions.
+This would help prevent accidental duplication while allowing
+valid transactions.
 
 ### 3. What should happen when the monthly budget is reduced below the amount already spent?
 
-The updated budget should be saved without modifying or deleting any existing expenses.
+The updated budget should be saved without changing any
+previously recorded expenses.
 
-The application should recalculate the remaining budget and display a negative balance along with an overspending warning.
+The application should recalculate the remaining budget and
+display a negative balance with an overspending warning.
 
-Previously recorded expenses represent actual spending and should not be changed simply because the budget has been reduced.
+Existing expenses represent actual spending and should not
+be modified simply because the budget has changed.
 
 ### 4. What would you improve if you had another two days?
 
-I would focus on adding automated tests, category-wise spending charts, CSV export and duplicate expense warnings.
+I would focus on improving the application through:
 
-I would also improve the mobile expense history layout and preserve entered form values when backend validation fails.
+- A reusable automated test suite.
+- Category-wise spending charts.
+- CSV expense export.
+- Potential duplicate expense warnings.
+- Improved mobile expense history presentation.
+- Preserving form inputs when backend validation fails.
+- Login rate limiting and password recovery functionality.
 
-These improvements would enhance usability and reliability without unnecessarily increasing application complexity.
+These improvements would enhance reliability, security and
+usability without adding unnecessary complexity.
 
 ### 5. What was the most challenging part of the assignment, and how did you resolve it?
 
-One of the main challenges was ensuring that monetary calculations remained accurate and that expense summaries reflected changes after editing or deleting records.
+One of the main challenges was ensuring accurate monetary
+calculations and maintaining consistent summaries after
+editing or deleting expense records.
 
-To avoid floating-point precision issues, monetary inputs are converted into integer paise before being stored in the database.
+To avoid floating-point precision issues, monetary values
+are converted into integer paise before database storage.
 
-The summary and remaining budget are calculated from the stored records whenever the dashboard is loaded. This ensures that the displayed values reflect the current database state.
+The spending summary and remaining budget are recalculated
+from the stored records whenever the dashboard is loaded.
 
-Separating the business logic from the Flask routes and user interface also helped make the application easier to understand and test.
+Another challenge was ensuring that authenticated users could
+only access their own records. This was addressed by associating
+expenses and budgets with a user ID and applying ownership
+checks to database operations.
+
+Separating the business logic from Flask routes also made
+the application easier to understand, maintain and test.
 
 ## Testing
 
-The application is tested through the web interface and Python backend validation commands.
+The application was tested through manual browser interactions
+and backend validation commands.
 
-Testing covers expense management, category summaries, filtering, monthly budget calculations and invalid inputs.
+Testing covers:
 
-Detailed test scenarios and their recorded results are available in [TESTING.md](TESTING.md).
+- Expense creation, editing and deletion.
+- Spending summaries and category calculations.
+- Search and filtering.
+- Monthly budget calculations.
+- Overspending warnings.
+- Invalid input handling.
+- Decimal precision.
+- Database persistence.
+- User registration and authentication.
+- Unauthorized dashboard access.
+- Cross-account expense access restrictions.
+- CSRF validation.
+
+Backend security checks were performed using the Flask test
+client and a temporary SQLite database.
+
+Detailed test scenarios and recorded results are available
+in [TESTING.md](TESTING.md).
 
 ## Screenshots
 
-Application screenshots demonstrating the main features and testing scenarios are available in the [screenshots](screenshots/) directory.
+Screenshots demonstrating the core application features
+and testing scenarios are available in the
+[screenshots](screenshots/) directory.
+
+These screenshots were captured during the original expense
+tracker development, before authentication was introduced.
 
 ## Known Limitations
 
-- The application currently supports a single user.
-- Duplicate expense detection is not implemented.
-- Expenses cannot be exported to CSV.
+- Automatic duplicate expense detection is not implemented.
+- Expenses cannot currently be exported to CSV.
 - Advanced charts and recurring expenses are not implemented.
-- The application is intended to run locally and is not configured for public production deployment.
-- Backend validation errors may require users to re-enter their form details.
-
-These limitations are intentional to keep the application focused on the mandatory requirements.
+- Password recovery and email verification are not available.
+- Login rate limiting is not implemented.
+- Backend validation errors may require users to re-enter
+  their form details.
+- SQLite is suitable for this assessment but may require
+  replacement for larger-scale concurrent usage.
+- The hosted application is intended for demonstration
+  purposes rather than production financial use.
 
 ## AI Assistance
 
@@ -232,46 +382,3 @@ The application was implemented and executed locally, with manual testing and ba
 ## Author
 
 Metta Vishnuvardhan Reddy
-
-
-## User Authentication
-
-The application supports individual user accounts, allowing
-multiple users to manage their expenses independently.
-
-### Authentication Features
-
-- User registration, login and logout.
-- Secure password hashing using Werkzeug.
-- Flask session-based authentication.
-- Unique usernames and password validation.
-- Protected dashboard and expense management routes.
-- User-specific expenses, spending summaries and monthly budgets.
-- CSRF protection for all POST forms.
-- Prevention of unauthorized cross-account access.
-
-Newly registered users start with an empty expense history
-and can independently configure their monthly budget.
-
-## Live Application
-
-https://vishnuvardhanreddy.pythonanywhere.com
-
-The application is hosted on PythonAnywhere.
-
-Users can create an account and log in to access their
-personal expense dashboard.
-
-## Database
-
-The application uses SQLite with three tables:
-
-- users
-- expenses
-- monthly_budgets
-
-The authentication-enabled database is automatically created
-when the application starts.
-
-Database files are excluded from version control to protect
-user information.
