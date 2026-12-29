@@ -232,3 +232,46 @@ The application was implemented and executed locally, with manual testing and ba
 ## Author
 
 Metta Vishnuvardhan Reddy
+
+
+## User Authentication
+
+The application supports individual user accounts, allowing
+multiple users to manage their expenses independently.
+
+### Authentication Features
+
+- User registration, login and logout.
+- Secure password hashing using Werkzeug.
+- Flask session-based authentication.
+- Unique usernames and password validation.
+- Protected dashboard and expense management routes.
+- User-specific expenses, spending summaries and monthly budgets.
+- CSRF protection for all POST forms.
+- Prevention of unauthorized cross-account access.
+
+Newly registered users start with an empty expense history
+and can independently configure their monthly budget.
+
+## Live Application
+
+https://vishnuvardhanreddy.pythonanywhere.com
+
+The application is hosted on PythonAnywhere.
+
+Users can create an account and log in to access their
+personal expense dashboard.
+
+## Database
+
+The application uses SQLite with three tables:
+
+- users
+- expenses
+- monthly_budgets
+
+The authentication-enabled database is automatically created
+when the application starts.
+
+Database files are excluded from version control to protect
+user information.

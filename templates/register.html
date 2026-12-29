@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Personal Expense Tracker</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <div class="panel auth-card">
+
+            <div class="auth-header">
+                <h1>Personal Expense Tracker</h1>
+                <h2>Create an Account</h2>
+                <p class="muted">Start managing your personal expenses.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}"
+                class="auth-form">
+
+                <input type="hidden" name="csrf_token"
+                    value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+
+                    <input type="text" id="username" name="username"
+                        placeholder="Choose a username"
+                        value="{{ username }}"
+                        minlength="3"
+                        maxlength="30"
+                        pattern="[a-zA-Z0-9_]{3,30}"
+                        autocomplete="username"
+                        required>
+
+                    <small class="muted">
+                        Use 3 to 30 letters, numbers or underscores.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <input type="password" id="password" name="password"
+                        placeholder="Create a password"
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required>
+
+                    <small class="muted">
+                        Password must contain at least 8 characters.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+
+                    <input type="password" id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Re-enter your password"
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required>
+                </div>
+
+                <button type="submit" class="btn primary auth-button">
+                    Create Account
+                </button>
+
+            </form>
+
+            <p class="auth-footer">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Login</a>
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

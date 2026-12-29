@@ -16,7 +16,6 @@ CATEGORIES = [
 ]
 
 
-# Convert rupees to paise for accurate calculations
 def amount_to_paise(amount, allow_zero=False):
     value = str(amount).strip()
 
@@ -34,7 +33,6 @@ def amount_to_paise(amount, allow_zero=False):
     return int(amount * 100)
 
 
-# Validate date
 def validate_date(value):
     try:
         parsed_date = date.fromisoformat(value)
@@ -48,7 +46,6 @@ def validate_date(value):
     return value
 
 
-# Validate expense details
 def validate_expense(title, amount, category, expense_date):
     title = title.strip()
 
@@ -65,8 +62,9 @@ def validate_expense(title, amount, category, expense_date):
     return title, amount_paise
 
 
-# Add a new expense
-def add_expense(title, amount, category, expense_date, description=""):
+def add_expense(user_id, title, amount, category,
+                expense_date, description=""):
+
     title, amount_paise = validate_expense(
         title, amount, category, expense_date
     )
@@ -74,9 +72,11 @@ def add_expense(title, amount, category, expense_date, description=""):
     with closing(get_connection()) as conn:
         cursor = conn.execute("""
             INSERT INTO expenses
-            (title, amount_paise, category, expense_date, description)
-            VALUES (?, ?, ?, ?, ?)
+            (user_id, title, amount_paise, category,
+             expense_date, description)
+            VALUES (?, ?, ?, ?, ?, ?)
         """, (
+            user_id,
             title,
             amount_paise,
             category,
@@ -88,10 +88,11 @@ def add_expense(title, amount, category, expense_date, description=""):
         return cursor.lastrowid
 
 
-# Retrieve expenses with optional search and filters
-def get_expenses(search="", category="", start_date="", end_date=""):
-    query = "SELECT * FROM expenses WHERE 1=1"
-    params = []
+def get_expenses(user_id, search="", category="",
+                 start_date="", end_date=""):
+
+    query = "SELECT * FROM expenses WHERE user_id = ?"
+    params = [user_id]
 
     if search.strip():
         query += " AND instr(lower(title), lower(?)) > 0"
@@ -125,12 +126,12 @@ def get_expenses(search="", category="", start_date="", end_date=""):
         return [dict(expense) for expense in expenses]
 
 
-# Retrieve a single expense
-def get_expense(expense_id):
+def get_expense(user_id, expense_id):
     with closing(get_connection()) as conn:
         expense = conn.execute("""
-            SELECT * FROM expenses WHERE id = ?
-        """, (expense_id,)).fetchone()
+            SELECT * FROM expenses
+            WHERE id = ? AND user_id = ?
+        """, (expense_id, user_id)).fetchone()
 
         if expense is None:
             raise ValueError("Expense not found.")
@@ -138,9 +139,8 @@ def get_expense(expense_id):
         return dict(expense)
 
 
-# Update an existing expense
-def update_expense(expense_id, title, amount, category,
-                   expense_date, description=""):
+def update_expense(user_id, expense_id, title, amount,
+                   category, expense_date, description=""):
 
     title, amount_paise = validate_expense(
         title, amount, category, expense_date
@@ -154,14 +154,15 @@ def update_expense(expense_id, title, amount, category,
                 category = ?,
                 expense_date = ?,
                 description = ?
-            WHERE id = ?
+            WHERE id = ? AND user_id = ?
         """, (
             title,
             amount_paise,
             category,
             expense_date,
             description.strip(),
-            expense_id
+            expense_id,
+            user_id
         ))
 
         if cursor.rowcount == 0:
@@ -170,13 +171,12 @@ def update_expense(expense_id, title, amount, category,
         conn.commit()
 
 
-# Delete an existing expense
-def delete_expense(expense_id):
+def delete_expense(user_id, expense_id):
     with closing(get_connection()) as conn:
         cursor = conn.execute("""
             DELETE FROM expenses
-            WHERE id = ?
-        """, (expense_id,))
+            WHERE id = ? AND user_id = ?
+        """, (expense_id, user_id))
 
         if cursor.rowcount == 0:
             raise ValueError("Expense not found.")
@@ -184,9 +184,8 @@ def delete_expense(expense_id):
         conn.commit()
 
 
-# Calculate expense summary
-def get_summary():
-    expenses = get_expenses()
+def get_summary(user_id):
+    expenses = get_expenses(user_id)
 
     category_totals = {
         category: 0 for category in CATEGORIES
@@ -219,7 +218,6 @@ def get_summary():
     }
 
 
-# Validate budget month
 def validate_month(month):
     try:
         validate_date(month + "-01")
@@ -227,25 +225,24 @@ def validate_month(month):
         raise ValueError("Please enter a valid month.")
 
 
-# Set or update monthly budget
-def set_monthly_budget(month, amount):
+def set_monthly_budget(user_id, month, amount):
     validate_month(month)
 
     budget_paise = amount_to_paise(amount, allow_zero=True)
 
     with closing(get_connection()) as conn:
         conn.execute("""
-            INSERT INTO monthly_budgets (month, budget_paise)
-            VALUES (?, ?)
-            ON CONFLICT(month)
+            INSERT INTO monthly_budgets
+            (user_id, month, budget_paise)
+            VALUES (?, ?, ?)
+            ON CONFLICT(user_id, month)
             DO UPDATE SET budget_paise = excluded.budget_paise
-        """, (month, budget_paise))
+        """, (user_id, month, budget_paise))
 
         conn.commit()
 
 
-# Calculate monthly spending and remaining budget
-def get_monthly_budget(month=None):
+def get_monthly_budget(user_id, month=None):
     if month is None:
         month = date.today().strftime("%Y-%m")
 
@@ -255,14 +252,15 @@ def get_monthly_budget(month=None):
         budget = conn.execute("""
             SELECT budget_paise
             FROM monthly_budgets
-            WHERE month = ?
-        """, (month,)).fetchone()
+            WHERE user_id = ? AND month = ?
+        """, (user_id, month)).fetchone()
 
         spent = conn.execute("""
             SELECT COALESCE(SUM(amount_paise), 0) AS total
             FROM expenses
-            WHERE substr(expense_date, 1, 7) = ?
-        """, (month,)).fetchone()["total"]
+            WHERE user_id = ?
+            AND substr(expense_date, 1, 7) = ?
+        """, (user_id, month)).fetchone()["total"]
 
     budget_paise = budget["budget_paise"] if budget else None
     remaining = None

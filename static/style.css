@@ -393,6 +393,115 @@ tbody tr:hover {
     font-size: 13px;
 }
 
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #f4f6f9;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-card {
+    padding: 32px;
+    margin: 0;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 26px;
+}
+
+.auth-header h1 {
+    font-size: 23px;
+    color: #1e293b;
+    margin: 0 0 24px;
+}
+
+.auth-header h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.auth-header p {
+    margin: 0;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.auth-form input {
+    padding: 12px;
+}
+
+.auth-button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+.auth-footer {
+    text-align: center;
+    margin: 22px 0 0;
+    color: #64748b;
+}
+
+.auth-footer a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.user-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.user-section span {
+    font-size: 14px;
+    color: #e2e8f0;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.user-section form {
+    margin: 0;
+}
+
+.logout {
+    background: transparent;
+    color: white;
+    border: 1px solid #94a3b8;
+}
+
+.logout:hover {
+    background: #334155;
+}
+
 @media (max-width: 900px) {
     .filter-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -463,5 +572,27 @@ tbody tr:hover {
 
     .empty-state {
         padding: 28px 12px;
+    }
+
+    .auth-page {
+        padding: 16px;
+    }
+
+    .auth-card {
+        padding: 24px;
+    }
+
+    .auth-header h1 {
+        font-size: 20px;
+    }
+
+    .header-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .user-section {
+        width: 100%;
+        justify-content: space-between;
     }
 }

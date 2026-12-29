@@ -77,3 +77,26 @@ prevent invalid expense information from being accepted.
 
 Screenshots demonstrating application functionality and
 validation are available in the screenshots directory.
+
+
+## Additional Authentication and Security Testing
+
+Authentication was implemented as an additional feature
+after completing the core assessment requirements.
+
+| Test Case | Expected Result | Status |
+|---|---|---|
+| User registration | New account created successfully | Pass |
+| Valid login | User redirected to personal dashboard | Pass |
+| Logout | Session cleared and user redirected to login | Pass |
+| Unauthorized dashboard access | Redirected to login page | Pass |
+| Cross-account expense editing | Unauthorized modification prevented | Pass |
+| Cross-account expense deletion | Unauthorized deletion prevented | Pass |
+| Missing CSRF token | Request rejected with HTTP 400 | Pass |
+
+Backend security tests were performed using the Flask test
+client and a temporary SQLite database to avoid modifying
+existing application data.
+
+The existing screenshots document the core expense tracker
+functionalities before authentication was introduced.
